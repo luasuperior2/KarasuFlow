@@ -1,0 +1,26 @@
+name: Bug report
+description: Report a reproducible non-security bug
+labels: ["bug"]
+body:
+  - type: input
+    id: version
+    attributes:
+      label: App version and OS
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Reproduction steps
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: Expected and observed behavior
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Redacted logs or screenshots (no secrets)
