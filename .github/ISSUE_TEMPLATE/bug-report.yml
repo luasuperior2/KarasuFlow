@@ -1,0 +1,36 @@
+name: Bug report
+description: Report a reproducible problem in KarasuFlow.
+title: "[Bug]: "
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: What happened?
+      description: Describe the problem and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      description: List the smallest set of steps that demonstrates the issue.
+      placeholder: |
+        1. Start KarasuFlow
+        2. Open …
+        3. Observe …
+    validations:
+      required: true
+  - type: input
+    id: platform
+    attributes:
+      label: Platform and version
+      placeholder: Windows version, KarasuFlow version, and relevant hardware
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Logs or screenshots
+      description: Remove personal information, tokens, file contents, and private window titles before sharing.
+    validations:
+      required: false

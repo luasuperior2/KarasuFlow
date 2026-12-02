@@ -18,4 +18,4 @@ Version 0.1 — proposed baseline. English is the public collaboration language;
 - [Roadmap](../ROADMAP.md)
 - [Community backlog](../docs/BACKLOG.md)
 
-Status vocabulary: Proposed → Accepted → In progress → Implemented → Verified. Blocked is explicit; include the blocker. As of bootstrap, every runtime feature is Proposed.
+Status vocabulary: Proposed → Accepted → In progress → Implemented → Verified. Blocked is explicit; include the blocker. As of bootstrap, KF-001/B01 are In progress and all other runtime requirements are Proposed.

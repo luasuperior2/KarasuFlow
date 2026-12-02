@@ -8,7 +8,7 @@ An open-source, modular desktop companion for Windows: animated pets, workspace 
 
 [Português](README.pt-BR.md) · [Roadmap](ROADMAP.md) · [Contributing](CONTRIBUTING.md) · [Architecture](ARCHITECTURE.md) · [SDD](sdd/README.md)
 
-> **Status: planning / bootstrap (pre-alpha).** This repository currently contains specifications and contribution infrastructure, not a runnable application. No installer or tested Windows build is available yet.
+> **Status: bootstrap in progress (pre-alpha).** The public [0.1.0 Windows x64 test pre-release](https://github.com/luasuperior2/KarasuFlow/releases/tag/v0.1.0) includes an unsigned NSIS installer and a portable ZIP. Tauri warns that cross-platform Windows builds are experimental; opening or installing on Windows has not been tested.
 
 ## Vision
 - **KarasuPet:** optional animated companions, with community-created characters.
@@ -23,7 +23,14 @@ Windows is the first target. Tauri 2, Rust and TypeScript are proposed, subject 
 Start with the [roadmap](ROADMAP.md) and [backlog](docs/BACKLOG.md). Open an issue using the feature proposal template before starting substantial work. You can also propose features not on the roadmap. No issue is reserved for any specific contributor. Contributions should be useful, reviewed, tested and attributable to their real authors.
 
 ## Development
-The executable scaffold and reproducible Windows build are the first implementation milestones. See [SDD](sdd/README.md) for acceptance criteria. No development commands are provided yet because no buildable app exists.
+The initial shell uses Tauri 2, Rust 1.92.0, Node 24.22.3, Vite and TypeScript. From the repository root:
+
+```sh
+npm ci
+npm run tauri dev
+```
+
+The current screen is a roadmap shell: it does not control windows, run routines, show a pet or connect to an AI provider. The Windows startup and installer still need smoke verification on Windows. See [SDD](sdd/README.md) for acceptance criteria and [the feature map](src/features/README.md) for contribution boundaries.
 
 ## License
 MIT for original repository code and documentation; third-party assets and dependencies retain their own licenses. See [LICENSE](LICENSE). Never redistribute artwork or characters without the necessary rights.

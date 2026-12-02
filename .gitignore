@@ -1,6 +1,13 @@
+# JavaScript / Vite
 node_modules/
 dist/
+npm-debug.log*
+
+# Rust / Tauri
 target/
+/src-tauri/target/
+
+# Local environment files
 .env
 .env.*
 !.env.example
@@ -8,5 +15,9 @@ target/
 *.pfx
 *.key
 *.log
+
+# Editors and operating systems
 .DS_Store
 Thumbs.db
+.idea/
+.vscode/

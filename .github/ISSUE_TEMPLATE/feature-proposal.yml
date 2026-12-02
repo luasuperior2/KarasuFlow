@@ -1,0 +1,46 @@
+name: Feature proposal
+description: Propose a scoped feature or an alternative to the roadmap.
+title: "[Proposal]: "
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: User problem
+      description: Who has this problem, and when does it happen?
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: Expected behavior
+      description: Describe the smallest useful outcome.
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Scope and non-goals
+      description: What should this proposal include, and what should it leave for later?
+    validations:
+      required: true
+  - type: textarea
+    id: requirements
+    attributes:
+      label: Related requirements and dependencies
+      description: Include KF requirement IDs, backlog IDs, or explain why this is new work.
+    validations:
+      required: true
+  - type: textarea
+    id: safety
+    attributes:
+      label: Privacy, security, accessibility, and licensing
+      description: Note any data access, permissions, third-party assets, or user risks.
+    validations:
+      required: true
+  - type: textarea
+    id: verification
+    attributes:
+      label: How could this be verified?
+      description: Suggest checks or observable acceptance criteria.
+    validations:
+      required: true
