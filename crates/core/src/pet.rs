@@ -233,7 +233,7 @@ pub fn resolve_in_pack(pack_dir: &Path, frame: &str) -> Option<PathBuf> {
 /// every frame exists inside the folder.
 pub fn validate_pack_dir(pack_dir: &Path) -> Result<PetManifest, Vec<PetIssue>> {
     let manifest_path = pack_dir.join("manifest.json");
-    let text = std::fs::read_to_string(&manifest_path)
+    let text = crate::read_text_limited(&manifest_path, crate::MAX_JSON_BYTES)
         .map_err(|e| vec![PetIssue::Parse(format!("{}: {e}", manifest_path.display()))])?;
     let manifest = parse_manifest(&text).map_err(|e| vec![e])?;
     let issues = manifest.validate(|frame| resolve_in_pack(pack_dir, frame).is_some());

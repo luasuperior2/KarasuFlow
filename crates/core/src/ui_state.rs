@@ -5,7 +5,7 @@
 //! snapshot. Text inside a snapshot is untrusted data, never instructions.
 //! Whether this actually saves tokens is unmeasured; see backlog item B18.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
 use serde::{Deserialize, Serialize};
 
@@ -16,6 +16,8 @@ pub const MAX_TEXT_BYTES: usize = 256;
 pub const SENSITIVE_ROLES: [&str; 2] = ["password", "secure_text"];
 /// Placeholder that replaces redacted text.
 pub const REDACTED: &str = "[redacted]";
+/// How many past snapshot IDs the registry remembers to refuse reuse.
+pub const SNAPSHOT_ID_HISTORY: usize = 1024;
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -64,6 +66,8 @@ pub enum UiStateError {
     StaleSnapshot { given: String, current: String },
     #[error("element {0:?} is not in the current snapshot")]
     UnknownElement(String),
+    #[error("snapshot ID {0:?} was already used; every snapshot needs a new ID")]
+    ReusedSnapshotId(String),
 }
 
 fn text_ok(s: &str) -> bool {
@@ -151,14 +155,43 @@ fn clean_text(s: &str) -> String {
 
 /// Holds the latest snapshot and resolves element IDs against it, so an
 /// action that refers to an old snapshot is rejected (stale IDs, KF-014).
+///
+/// Snapshot IDs must never be reused: if a refreshed snapshot kept the old
+/// ID, a saved reference could silently point at a different element. The
+/// registry remembers recent IDs and refuses repeats; adapters should use
+/// [`SnapshotRegistry::next_id`] to mint fresh ones.
 #[derive(Debug, Default)]
 pub struct SnapshotRegistry {
     current: Option<UiSnapshot>,
+    seen: BTreeSet<String>,
+    order: VecDeque<String>,
+    counter: u64,
 }
 
 impl SnapshotRegistry {
+    /// A snapshot ID that this registry has not seen.
+    pub fn next_id(&mut self) -> String {
+        loop {
+            self.counter += 1;
+            let id = format!("snap-{}", self.counter);
+            if !self.seen.contains(&id) {
+                return id;
+            }
+        }
+    }
+
     pub fn replace(&mut self, snapshot: UiSnapshot) -> Result<(), UiStateError> {
         snapshot.validate()?;
+        if self.seen.contains(&snapshot.snapshot_id) {
+            return Err(UiStateError::ReusedSnapshotId(snapshot.snapshot_id));
+        }
+        self.seen.insert(snapshot.snapshot_id.clone());
+        self.order.push_back(snapshot.snapshot_id.clone());
+        if self.order.len() > SNAPSHOT_ID_HISTORY {
+            if let Some(old) = self.order.pop_front() {
+                self.seen.remove(&old);
+            }
+        }
         self.current = Some(snapshot);
         Ok(())
     }
@@ -249,6 +282,28 @@ mod tests {
 
         let dup = snap("s", vec![el("1", "button", "a"), el("1", "button", "b")]);
         assert!(matches!(dup.validate(), Err(UiStateError::DuplicateId(_))));
+    }
+
+    #[test]
+    fn registry_refuses_reused_snapshot_ids() {
+        let mut reg = SnapshotRegistry::default();
+        reg.replace(snap("s1", vec![el("btn", "button", "Save")]))
+            .expect("replace");
+        let refreshed = snap("s1", vec![el("btn", "button", "Delete everything")]);
+        assert_eq!(
+            reg.replace(refreshed),
+            Err(UiStateError::ReusedSnapshotId("s1".into()))
+        );
+        assert_eq!(reg.resolve("s1", "btn").expect("resolve").name, "Save");
+
+        let fresh = reg.next_id();
+        assert_ne!(fresh, "s1");
+        reg.replace(snap(&fresh, vec![]))
+            .expect("fresh id accepted");
+        assert!(matches!(
+            reg.replace(snap(&fresh, vec![])),
+            Err(UiStateError::ReusedSnapshotId(_))
+        ));
     }
 
     #[test]

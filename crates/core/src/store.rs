@@ -99,13 +99,19 @@ impl ProfileStore {
         profile.validate()?;
         let path = self.path_for(&profile.name)?;
         if path.exists() {
-            if let Ok(existing) = self.read(&path) {
-                if existing.name != profile.name {
+            match self.read(&path) {
+                Ok(existing) if existing.name != profile.name => {
                     return Err(StoreError::NameCollision {
                         requested: profile.name.clone(),
                         existing: existing.name,
                     });
                 }
+                Ok(_) => {}
+                // Never overwrite a file we could not read: keep the user's data aside first.
+                Err(StoreError::Invalid(_)) => {
+                    quarantine(&path)?;
+                }
+                Err(e) => return Err(e),
             }
         }
         write_atomic(&path, profile.to_json().as_bytes())?;
@@ -184,7 +190,14 @@ impl ProfileStore {
     }
 
     fn read(&self, path: &Path) -> Result<Profile, StoreError> {
-        let text = fs::read_to_string(path).map_err(io_err(path))?;
+        let text = match crate::read_text_limited(path, crate::MAX_JSON_BYTES) {
+            Ok(text) => text,
+            // Too large or not UTF-8: treat as a corrupt profile so it gets quarantined.
+            Err(e) if e.kind() == std::io::ErrorKind::InvalidData => {
+                return Err(StoreError::Invalid(ProfileError::Parse(e.to_string())));
+            }
+            Err(e) => return Err(io_err(path)(e)),
+        };
         Ok(Profile::from_json(&text)?)
     }
 }
@@ -327,6 +340,37 @@ mod tests {
         assert!(matches!(
             store.save(&Profile::new("Work?").expect("p")),
             Err(StoreError::NameCollision { .. })
+        ));
+    }
+
+    #[test]
+    fn saving_over_a_corrupt_file_quarantines_it_first() {
+        let tmp = TempDir::new("save-corrupt");
+        let store = ProfileStore::open(&tmp.0).expect("open");
+        fs::write(tmp.0.join("work.json"), "{ broken").expect("write");
+        store.save(&Profile::new("Work").expect("p")).expect("save");
+        let backups: Vec<_> = fs::read_dir(&tmp.0)
+            .expect("dir")
+            .filter_map(Result::ok)
+            .filter(|e| e.file_name().to_string_lossy().contains(".corrupt-"))
+            .collect();
+        assert_eq!(backups.len(), 1, "the broken original must be kept");
+        assert_eq!(
+            fs::read_to_string(backups[0].path()).expect("read"),
+            "{ broken"
+        );
+        assert_eq!(store.load("Work").expect("load").name, "Work");
+    }
+
+    #[test]
+    fn oversized_profile_file_is_quarantined_without_loading_it() {
+        let tmp = TempDir::new("huge");
+        let store = ProfileStore::open(&tmp.0).expect("open");
+        let huge = vec![b' '; (crate::MAX_JSON_BYTES + 10) as usize];
+        fs::write(tmp.0.join("huge.json"), huge).expect("write");
+        assert!(matches!(
+            store.load("huge"),
+            Err(StoreError::Corrupt { .. })
         ));
     }
 

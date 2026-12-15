@@ -52,7 +52,8 @@ fn run(args: &[String]) -> Result<String, String> {
 }
 
 fn read(path: &Path) -> Result<String, String> {
-    std::fs::read_to_string(path).map_err(|e| format!("cannot read {}: {e}", path.display()))
+    karasuflow_core::read_text_limited(path, karasuflow_core::MAX_JSON_BYTES)
+        .map_err(|e| format!("cannot read {}: {e}", path.display()))
 }
 
 fn check_pet(dir: &Path) -> Result<String, String> {
@@ -173,6 +174,16 @@ mod tests {
         let grants = repo("examples/routines/grants.json");
         let allowed = run(&args(&["routine", &routine, &grants])).expect("routine");
         assert!(!allowed.contains("DENIED"), "{allowed}");
+    }
+
+    #[test]
+    fn oversized_files_are_refused_before_parsing() {
+        let path = std::env::temp_dir().join(format!("karasu-huge-{}.json", std::process::id()));
+        std::fs::write(&path, vec![b' '; 2 * 1024 * 1024]).expect("write");
+        let err =
+            run(&args(&["profile", path.to_str().expect("utf-8 path")])).expect_err("too big");
+        let _ = std::fs::remove_file(&path);
+        assert!(err.contains("larger than"), "{err}");
     }
 
     #[test]
