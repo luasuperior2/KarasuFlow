@@ -1,6 +1,6 @@
 # Good first issues
 
-Ready-to-pick tasks for new contributors. Each one is small, has a clear "done when", and builds on code that already exists in `crates/core` or `crates/cli`. The maintainer turns these into GitHub issues; until then, comment on an existing issue or open one with the **Ready task** form and say which item you are taking.
+Ready-to-pick tasks for new contributors. Items that already have a GitHub issue link to it; discuss those there. Each one is small, has a clear "done when", and builds on code that already exists in `crates/core` or `crates/cli`. The maintainer turns these into GitHub issues; until then, comment on an existing issue or open one with the **Ready task** form and say which item you are taking.
 
 How to start any of them: read [CONTRIBUTING.md](../CONTRIBUTING.md), run `cargo test --workspace`, then open a small PR that links the issue and lists the commands you ran.
 
@@ -68,7 +68,7 @@ Add a Mermaid diagram to `ARCHITECTURE.md` showing UI → core → platform adap
 
 ## Starter — art (`good first issue`)
 
-### GFI-13 · Better Karasu crow frames (B03)
+### GFI-13 · Better Karasu crow frames (B03, issue #3)
 Redraw the placeholder frames in `examples/pets/karasu-crow/` (original work, MIT or CC BY 4.0). Keep 32×32 or propose a new size in the manifest.
 - Done when: `cargo run -p karasuflow-cli -- pet examples/pets/karasu-crow` passes and the license/author fields are updated.
 
@@ -78,11 +78,11 @@ Add optional states to the example pack and document in `crates/core/src/pet.rs`
 
 ## Medium (`help wanted`)
 
-### M-01 · Windows window enumeration adapter (B05, KF-004)
+### M-01 · Windows window enumeration adapter (B05, KF-004, issue #4)
 Create `crates/windows` implementing `platform::WindowProvider` with the `windows` crate: list visible top-level windows and monitors, skip cloaked/tool windows and our own, report `AccessDenied` instead of escalating. Build only on Windows (`cfg(windows)`), keep the core unchanged.
 - Done when: CI builds it on `windows-latest`; manual test notes list the Windows version and a few real apps.
 
-### M-02 · Tauri 2 shell (B01, KF-001)
+### M-02 · Tauri 2 shell (B01, KF-001, issue #1)
 Scaffold `app/` and `src-tauri/` with a tray icon and an empty settings window that calls into `karasuflow-core`. Record the UI framework choice as an ADR first.
 - Done when: launch and exit work on Windows without orphan processes; build steps are documented.
 
