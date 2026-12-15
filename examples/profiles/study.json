@@ -1,0 +1,16 @@
+{
+  "schema_version": 1,
+  "name": "Study",
+  "windows": [
+    {
+      "app_id": "firefox.exe",
+      "title_hint": "Notes",
+      "placement": { "display_id": "DISPLAY1", "x": 0.0, "y": 0.0, "width": 0.5, "height": 1.0 },
+      "state": "normal"
+    },
+    {
+      "app_id": "notepad.exe",
+      "placement": { "display_id": "DISPLAY1", "x": 0.5, "y": 0.0, "width": 0.5, "height": 1.0 }
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "name": "Morning setup",
+  "steps": [
+    { "type": "open_app", "app_id": "firefox.exe" },
+    { "type": "open_app", "app_id": "notepad.exe" },
+    { "type": "apply_profile", "profile": "Study" }
+  ]
+}

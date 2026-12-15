@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  rust:
+    name: Rust (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      # rustup is preinstalled on GitHub runners; rust-toolchain.toml selects the pinned version.
+      - name: Show toolchain
+        run: rustup show
+      - name: Format
+        run: cargo fmt --all --check
+      - name: Lint
+        run: cargo clippy --workspace --all-targets --locked -- -D warnings
+      - name: Test
+        run: cargo test --workspace --locked
+      - name: Check example data with the CLI
+        run: |
+          cargo run -q -p karasuflow-cli --locked -- pet examples/pets/karasu-crow
+          cargo run -q -p karasuflow-cli --locked -- profile examples/profiles/study.json
+          cargo run -q -p karasuflow-cli --locked -- routine examples/routines/morning.json examples/routines/grants.json
+          cargo run -q -p karasuflow-cli --locked -- ui-state examples/ui-state.example.json

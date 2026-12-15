@@ -1,0 +1,4 @@
+{
+  "capabilities": ["open_apps", "arrange_windows"],
+  "allowed_apps": ["firefox.exe", "notepad.exe"]
+}

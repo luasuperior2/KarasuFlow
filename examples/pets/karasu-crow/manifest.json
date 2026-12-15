@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "id": "karasu-crow",
+  "name": "Karasu (placeholder)",
+  "author": "KarasuFlow contributors",
+  "license": "MIT",
+  "frame_size": { "width": 32, "height": 32 },
+  "states": {
+    "idle": { "frames": ["idle/0.png", "idle/1.png"], "fps": 2 },
+    "move": { "frames": ["move/0.png", "move/1.png"], "fps": 6 }
+  }
+}

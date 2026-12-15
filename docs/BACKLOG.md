@@ -1,6 +1,6 @@
 # Community backlog
 
-Proposed work items. Each item should become an issue after triage. Contributors may propose new ideas. Dependencies are explicit; starter tasks should only be labeled ready when prerequisites exist. See the [issue tracker](https://github.com/luasuperior2/KarasuFlow/issues) for active work.
+Proposed work items. Each item should become an issue after triage. Contributors may propose new ideas. Dependencies are explicit; starter tasks should only be labeled ready when prerequisites exist. Items that are ready now, without B01, are in [GOOD_FIRST_ISSUES.md](GOOD_FIRST_ISSUES.md). B04 (manifest validation) and the logic parts of B06/B07 exist in `crates/core`; what is left there is wiring them to the app. See the [issue tracker](https://github.com/luasuperior2/KarasuFlow/issues) for active work.
 
 | ID | Task | Difficulty | Depends on / acceptance |
 |---|---|---|---|
