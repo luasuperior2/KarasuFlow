@@ -114,20 +114,32 @@ impl UiSnapshot {
 
     /// Replaces sensitive text, truncates long text and caps the element count.
     /// Call this on everything a platform adapter produces before it leaves the core.
+    /// The result always passes [`UiSnapshot::validate`]: elements whose ID is
+    /// empty or repeated after cleaning are dropped and `truncated` is set.
     pub fn sanitize(mut self) -> Self {
         if self.elements.len() > MAX_ELEMENTS {
             self.elements.truncate(MAX_ELEMENTS);
             self.truncated = true;
         }
-        for e in &mut self.elements {
-            if is_sensitive(e) {
-                e.name = REDACTED.to_owned();
-            } else {
-                e.name = clean_text(&e.name);
-            }
+        self.schema_version = UI_STATE_SCHEMA_VERSION;
+        self.snapshot_id = clean_text(&self.snapshot_id);
+        let mut seen = std::collections::BTreeSet::new();
+        let before = self.elements.len();
+        self.elements.retain_mut(|e| {
+            e.id = clean_text(&e.id);
             e.role = clean_text(&e.role);
+            e.name = if is_sensitive(e) {
+                REDACTED.to_owned()
+            } else {
+                clean_text(&e.name)
+            };
+            !e.id.is_empty() && seen.insert(e.id.clone())
+        });
+        if self.elements.len() != before {
+            self.truncated = true;
         }
         if let Some(w) = &mut self.active_window {
+            w.id = clean_text(&w.id);
             w.title = clean_text(&w.title);
         }
         self.redacted = true;
@@ -262,6 +274,29 @@ mod tests {
         assert!(s.elements[2].name.len() <= MAX_TEXT_BYTES);
         assert!(s.redacted);
         assert_eq!(s.validate(), Ok(()));
+    }
+
+    #[test]
+    fn sanitize_output_always_validates() {
+        let long_id = "x".repeat(MAX_TEXT_BYTES + 10);
+        let mut s = snap(
+            "s\n1",
+            vec![
+                el(&long_id, "button", "a"),
+                // Same ID as the first one once both are cut to the byte limit.
+                el(&format!("{long_id}y"), "button", "b"),
+                el("", "button", "no id"),
+                el("ok", "button", "c"),
+            ],
+        );
+        s.active_window = Some(ActiveWindow {
+            id: "w\u{7}".into(),
+            title: "Editor".into(),
+        });
+        let s = s.sanitize();
+        assert_eq!(s.validate(), Ok(()));
+        assert_eq!(s.elements.len(), 2);
+        assert!(s.truncated);
     }
 
     #[test]

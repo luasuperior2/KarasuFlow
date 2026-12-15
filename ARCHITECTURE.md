@@ -23,7 +23,7 @@ Status: the platform-independent core and a validation CLI exist and are unit-te
 | `ui_state` | Bounded UI snapshot, redaction, snapshot-scoped IDs | KF-014 |
 | `platform` | `WindowProvider` trait and `MockWindowProvider` | KF-004 contract |
 
-Restoring a layout: the adapter lists displays and windows → `workspace::plan_restore` builds a plan (a dry run the UI can show) → `policy::evaluate` checks the user's grants → `workspace::apply_plan` asks the adapter to move each window and reports failures one by one.
+Restoring a layout: the adapter lists displays and windows → `workspace::plan_restore` builds a plan (a dry run the UI can show) → the caller checks an `apply_profile` action with `policy::evaluate` → `workspace::apply_plan` asks the adapter to move each window and reports failures one by one. `apply_plan` does not check grants itself, so the app (or `run_routine`'s executor) must call `evaluate` first.
 
 ## Layout
 ```

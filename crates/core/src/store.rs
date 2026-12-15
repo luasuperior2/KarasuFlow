@@ -118,14 +118,18 @@ impl ProfileStore {
         Ok(path)
     }
 
-    /// Loads one profile by name. A corrupt file is moved aside and reported.
+    /// Loads one profile by its exact name. A corrupt file is moved aside and reported.
+    ///
+    /// Different names can share a file stem (`"Work!"` and `"work"`), so the
+    /// name stored in the file must match; otherwise the profile is not found.
     pub fn load(&self, name: &str) -> Result<Profile, StoreError> {
         let path = self.path_for(name)?;
         if !path.exists() {
             return Err(StoreError::NotFound(name.to_owned()));
         }
         match self.read(&path) {
-            Ok(p) => Ok(p),
+            Ok(p) if p.name == name => Ok(p),
+            Ok(_) => Err(StoreError::NotFound(name.to_owned())),
             Err(StoreError::Invalid(e)) => {
                 let backup = quarantine(&path)?;
                 Err(StoreError::Corrupt {
@@ -182,10 +186,10 @@ impl ProfileStore {
 
     /// Deletes a profile. The UI must ask the user to confirm first (KF-006).
     pub fn delete(&self, name: &str) -> Result<(), StoreError> {
+        // `load` checks the stored name, so another profile that shares the
+        // file stem is never deleted by mistake.
+        self.load(name)?;
         let path = self.path_for(name)?;
-        if !path.exists() {
-            return Err(StoreError::NotFound(name.to_owned()));
-        }
         fs::remove_file(&path).map_err(io_err(&path))
     }
 
@@ -224,7 +228,9 @@ pub fn write_atomic(path: &Path, bytes: &[u8]) -> Result<(), StoreError> {
     result
 }
 
-fn quarantine(path: &Path) -> Result<PathBuf, StoreError> {
+/// Moves a damaged file aside as `<name>.corrupt-<millis>` and returns the new path.
+/// Reuse it for any other user file (settings, grants) that fails to parse.
+pub fn quarantine(path: &Path) -> Result<PathBuf, StoreError> {
     let stamp = SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .map(|d| d.as_millis())
@@ -344,6 +350,22 @@ mod tests {
     }
 
     #[test]
+    fn names_that_share_a_file_stem_do_not_load_or_delete_each_other() {
+        let tmp = TempDir::new("stem-lookup");
+        let store = ProfileStore::open(&tmp.0).expect("open");
+        store
+            .save(&Profile::new("Work!").expect("p"))
+            .expect("save");
+        assert!(matches!(store.load("work"), Err(StoreError::NotFound(_))));
+        assert!(matches!(store.delete("WORK"), Err(StoreError::NotFound(_))));
+        assert!(matches!(
+            store.rename("work", "Other"),
+            Err(StoreError::NotFound(_))
+        ));
+        assert_eq!(store.load("Work!").expect("still there").name, "Work!");
+    }
+
+    #[test]
     fn saving_over_a_corrupt_file_quarantines_it_first() {
         let tmp = TempDir::new("save-corrupt");
         let store = ProfileStore::open(&tmp.0).expect("open");
@@ -372,6 +394,19 @@ mod tests {
             store.load("huge"),
             Err(StoreError::Corrupt { .. })
         ));
+    }
+
+    #[test]
+    fn a_file_that_is_not_utf8_is_quarantined_not_fatal() {
+        let tmp = TempDir::new("utf8");
+        let store = ProfileStore::open(&tmp.0).expect("open");
+        store.save(&Profile::new("Good").expect("p")).expect("save");
+        fs::write(tmp.0.join("binary.json"), [0xff, 0xfe, 0x00]).expect("write");
+        let all = store
+            .load_all()
+            .expect("one bad file must not block the rest");
+        assert_eq!(all.profiles.len(), 1);
+        assert_eq!(all.recovered.len(), 1);
     }
 
     #[test]

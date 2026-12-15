@@ -8,6 +8,7 @@ use serde::{Deserialize, Serialize};
 /// A rectangle in physical screen pixels. `x`/`y` may be negative on
 /// multi-monitor setups where a display sits left of or above the primary one.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct Rect {
     pub x: i32,
     pub y: i32,
@@ -71,6 +72,7 @@ pub struct Display {
 ///
 /// `x = 0.5, width = 0.5` means "right half of the display".
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct NormalizedRect {
     pub display_id: String,
     pub x: f64,

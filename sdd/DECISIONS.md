@@ -18,7 +18,7 @@ For new ADRs record context, alternatives, decision, consequences, security impl
 - Alternatives: start with the Tauri shell (B01) and grow logic inside it; or split logic into a library first.
 - Decision: a Cargo workspace with `crates/core` (no OS, network or UI code) and `crates/cli` (data-file checker). OS access goes through `platform::WindowProvider`; `MockWindowProvider` serves tests.
 - Consequences: most backlog items become testable anywhere; the Windows adapter and shell must not duplicate core rules.
-- Security: every input type uses `deny_unknown_fields` and size limits; `unsafe` is forbidden by workspace lints.
+- Security: every type read from files (profiles, pet manifests, routines, grants, UI snapshots) uses `deny_unknown_fields`, and text fields have size limits; `unsafe` is forbidden by workspace lints. Types an adapter produces (`Display`, `LiveWindow`) are trusted to the adapter.
 - Verification: `cargo test --workspace` on Linux and Windows in CI.
 
 ## ADR-008 — Continuous integration

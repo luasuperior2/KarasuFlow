@@ -63,7 +63,13 @@ impl Profile {
         Ok(profile)
     }
 
-    /// Captures the current layout of `windows` (minimized windows keep their last bounds).
+    /// Captures the current layout of `windows`.
+    ///
+    /// Bounds are clamped to the chosen display's work area first, so a window
+    /// that hangs far off-screen (or an adapter that reports Windows' minimized
+    /// position of -32000) is saved as a visible window instead of making the
+    /// whole capture fail. Adapters should report the restored ("normal")
+    /// bounds of minimized and maximized windows; see [`LiveWindow::bounds`].
     pub fn capture(
         name: impl Into<String>,
         windows: &[LiveWindow],
@@ -77,7 +83,10 @@ impl Profile {
             profile.windows.push(SavedWindow {
                 app_id: w.app_id.clone(),
                 title_hint: None,
-                placement: geometry::normalize(&w.bounds, display),
+                placement: geometry::normalize(
+                    &geometry::clamp_to(&w.bounds, &display.work_area),
+                    display,
+                ),
                 state: w.state,
             });
         }
@@ -126,6 +135,10 @@ impl Profile {
                         "title_hint must be at most 256 printable characters",
                     ));
                 }
+            }
+            let display_id = &w.placement.display_id;
+            if display_id.is_empty() || display_id.len() > 256 || !crate::is_printable(display_id) {
+                return Err(invalid("display_id must be 1-256 printable characters"));
             }
             if !w.placement.is_valid() {
                 return Err(invalid("placement has non-finite or out-of-range values"));
@@ -295,6 +308,20 @@ mod tests {
     }
 
     #[test]
+    fn capture_keeps_far_offscreen_and_minimized_windows() {
+        let displays = vec![display("main", 0, 2000, true)];
+        let windows = vec![
+            live("1", "code.exe", "", Rect::new(0, 0, 800, 600)),
+            // Windows reports minimized windows at (-32000, -32000).
+            live("2", "spotify.exe", "", Rect::new(-32000, -32000, 160, 28)),
+            live("3", "game.exe", "", Rect::new(50_000, 0, 800, 600)),
+        ];
+        let profile = Profile::capture("Messy", &windows, &displays).expect("capture");
+        assert_eq!(profile.windows.len(), 3);
+        assert!(profile.windows.iter().all(|w| w.placement.is_valid()));
+    }
+
+    #[test]
     fn unmatched_windows_are_reported() {
         let displays = vec![display("main", 0, 2000, true)];
         let saved = vec![live("1", "game.exe", "", Rect::new(0, 0, 100, 100))];
@@ -399,6 +426,23 @@ mod tests {
         assert!(matches!(
             Profile::from_json(extra),
             Err(ProfileError::Parse(_))
+        ));
+        let extra_in_placement = r#"{"schema_version": 1, "name": "x", "windows": [
+            {"app_id": "a.exe", "placement": {"display_id": "D", "x": 0, "y": 0,
+             "width": 1, "height": 1, "token": "secret"}}]}"#;
+        assert!(matches!(
+            Profile::from_json(extra_in_placement),
+            Err(ProfileError::Parse(_))
+        ));
+        let long_display = format!(
+            r#"{{"schema_version": 1, "name": "x", "windows": [
+            {{"app_id": "a.exe", "placement": {{"display_id": "{}", "x": 0, "y": 0,
+             "width": 1, "height": 1}}}}]}}"#,
+            "d".repeat(300)
+        );
+        assert!(matches!(
+            Profile::from_json(&long_display),
+            Err(ProfileError::InvalidWindow { .. })
         ));
     }
 }

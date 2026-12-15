@@ -198,9 +198,10 @@ pub enum StepOutcome {
     Cancelled,
 }
 
-/// Runs a routine step by step. Every step is re-checked right before it runs
-/// (the world may have changed since the preview). A denial or failure stops
-/// the routine; the remaining steps are reported as cancelled.
+/// Runs a routine step by step. Every step is re-checked against `grants` and
+/// `ctx` right before it runs, so pass a fresh `Context` (not the one used for
+/// the preview). `ctx` is not refreshed between steps. A denial or failure
+/// stops the routine; the remaining steps are reported as cancelled.
 pub fn run_routine(
     routine: &Routine,
     grants: &Grants,

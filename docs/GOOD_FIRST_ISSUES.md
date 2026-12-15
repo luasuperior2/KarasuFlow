@@ -14,7 +14,7 @@ Add a `--json` flag so each command prints a machine-readable result (`{"ok": tr
 - Done when: every command supports `--json`; tests cover one success and one failure per command; README of `examples/` shows an example.
 
 ### GFI-02 · Persist permission grants (KF-008, issue #8)
-Save and load `policy::Grants` as `grants.json` using `store::write_atomic`, with the same corrupt-file quarantine as profiles. Missing file means "nothing granted".
+Save and load `policy::Grants` as `grants.json` using `store::write_atomic`, with the same corrupt-file quarantine as profiles (`store::quarantine`). Missing file means "nothing granted".
 - Files: `crates/core/src/policy.rs` or a new `crates/core/src/grants_store.rs`
 - Done when: round-trip, missing-file and corrupt-file tests pass; unknown capabilities in the file are rejected.
 

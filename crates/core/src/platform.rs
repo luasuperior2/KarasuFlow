@@ -36,6 +36,9 @@ pub struct LiveWindow {
     /// Stable application identifier, for example the executable name `code.exe`.
     pub app_id: String,
     pub title: String,
+    /// Bounds of the window in its normal (restored) state. For minimized or
+    /// maximized windows report the restored position (on Windows,
+    /// `GetWindowPlacement`'s `rcNormalPosition`), not the -32000 placeholder.
     pub bounds: Rect,
     pub state: WindowState,
 }
