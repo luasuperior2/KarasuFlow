@@ -1,0 +1,32 @@
+name: Ready task
+description: A scoped piece of work from the backlog or good first issues list (usually opened by a maintainer)
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: What to build and why
+    validations:
+      required: true
+  - type: input
+    id: requirements
+    attributes:
+      label: SDD requirement IDs (KF-xxx) and backlog ID (Bxx)
+  - type: textarea
+    id: where
+    attributes:
+      label: Where to look (files, modules)
+  - type: textarea
+    id: done
+    attributes:
+      label: Done when (acceptance criteria and tests)
+    validations:
+      required: true
+  - type: dropdown
+    id: size
+    attributes:
+      label: Size
+      options:
+        - Starter (a few hours)
+        - Medium (a few days)
+        - Advanced (needs design discussion first)

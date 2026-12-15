@@ -1,6 +1,6 @@
 # Requirements
 
-All runtime requirements are **Proposed**. Windows 11 is the initial verification target; Windows 10 compatibility is optional and requires explicit testing. No admin privileges required for normal use.
+Requirements start as **Proposed**; the status table below tracks progress. Windows 11 is the initial verification target; Windows 10 compatibility is optional and requires explicit testing. No admin privileges required for normal use.
 
 | ID | Requirement | Acceptance criteria |
 |---|---|---|
@@ -23,3 +23,25 @@ All runtime requirements are **Proposed**. Windows 11 is the initial verificatio
 
 ## Non-goals for MVP
 Voice assistants, arbitrary control of the PC, unattended agents, marketplace, paid hosting, cross-platform parity, arbitrary code execution, online sync and commercial distribution are not MVP requirements.
+
+## Status (updated with each change)
+"In progress" means the platform-independent logic exists in `crates/core` with unit tests; it does **not** mean a user can use the feature yet. Nothing is Verified until the Windows checks in [VERIFICATION.md](VERIFICATION.md) pass with evidence.
+
+| ID | Status | What exists | What is missing |
+|---|---|---|---|
+| KF-001 | Proposed | — | Tauri shell (B01) |
+| KF-002 | Proposed | — | Overlay window and renderer |
+| KF-003 | In progress | `core::pet` manifest parsing, path-traversal and asset checks; example pack; `karasu pet` | Loading into a renderer |
+| KF-004 | In progress | `platform::WindowProvider` contract and mock | Windows adapter (B05) |
+| KF-005 | In progress | `geometry` normalize/clamp, `workspace::plan_restore` and `apply_plan` with unmatched/denied reporting | Real adapter, mixed-DPI tests (B11) |
+| KF-006 | In progress | `store::ProfileStore` create, load, list, rename, delete | UI with delete confirmation |
+| KF-007 | In progress | `policy::Routine` preview, `run_routine` with cancel and per-step outcomes | Executor on Windows, routine editor (B14) |
+| KF-008 | In progress | `policy::Grants` default deny, revoke, allowlist, stale-ID denial | Grants UI and persistence |
+| KF-009 | In progress | Versioned profiles, atomic writes, corrupt-file quarantine | Settings file, migrations when v2 exists |
+| KF-010 | Proposed | — | Packaging (B02) |
+| KF-011 | Proposed | — | UI |
+| KF-012 | Proposed | — | Measurement once the app runs |
+| KF-013 | Proposed | — | Approved AI contract |
+| KF-014 | In progress | `core::ui_state` bounded snapshot, redaction, snapshot-scoped IDs | UI Automation adapter (B17) |
+| KF-015 | Proposed | Policy checks it would reuse | AI contract and confirmation UI |
+| KF-016 | Proposed | — | Plugin specification (B19) |
